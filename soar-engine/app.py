@@ -2,7 +2,7 @@ from flask import Flask, request, jsonify
 import requests
 
 app = Flask(__name__)
-OLLAMA_URL = "http://host.docker.internal:11434/api/generate"
+OLLAMA_URL = "http://172.18.0.1:11434/api/generate"
 
 @app.route("/health", methods=["GET"])
 def health():
@@ -13,7 +13,7 @@ def receive_alert():
     alert = request.get_json(force=True)
     prompt = f"Classify this security alert's severity (low/medium/high/critical) and suggest one remediation action:\n{alert}"
     try:
-        resp = requests.post(OLLAMA_URL, json={"model": "llama3.1:8b", "prompt": prompt, "stream": False}, timeout=30)
+        resp = requests.post(OLLAMA_URL, json={"model": "llama3.1:8b", "prompt": prompt, "stream": False}, timeout=120)
         analysis = resp.json().get("response", "no response")
     except Exception as e:
         analysis = f"LLM call failed: {e}"
